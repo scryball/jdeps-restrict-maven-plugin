@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example.it</groupId>
+    <artifactId>smallrye-config-modular</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!--
+        This test verifies that modular JARs with transitive module requirements
+        are handled correctly. SmallRye Config is a modular JAR that requires
+        org.eclipse.microprofile.config and other modules.
+
+        Using ALL scope to analyze SmallRye Config and its dependencies,
+        verifying that jdeps can resolve modular dependencies via the module-path.
+    -->
+    <dependencies>
+        <!-- Modular JAR with transitive module requirements -->
+        <dependency>
+            <groupId>io.smallrye.config</groupId>
+            <artifactId>smallrye-config</artifactId>
+            <version>3.5.0</version>
+        </dependency>
+        <!-- Non-modular (classpath-only) dependency to test mixed scenarios -->
+        <!-- Using commons-io 2.6 which predates Java module support -->
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+            <version>2.6</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>io.scryball</groupId>
+                <artifactId>jdeps-restrict-maven-plugin</artifactId>
+                <version>@project.version@</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <!-- Analyze all dependencies including SmallRye Config -->
+                    <scope>ALL</scope>
+                    <!-- Allow modules that SmallRye Config and its dependencies use -->
+                    <allowedModules>
+                        <module>java.base</module>
+                        <module>java.logging</module>
+                        <module>java.naming</module>
+                        <module>java.desktop</module>
+                        <module>java.sql</module>
+                        <module>java.xml</module>
+                        <module>java.compiler</module>
+                        <module>java.instrument</module>
+                        <module>java.management</module>
+                        <module>java.net.http</module>
+                        <module>java.scripting</module>
+                        <module>java.security.jgss</module>
+                        <module>java.security.sasl</module>
+                        <module>java.transaction.xa</module>
+                        <module>jdk.unsupported</module>
+                    </allowedModules>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

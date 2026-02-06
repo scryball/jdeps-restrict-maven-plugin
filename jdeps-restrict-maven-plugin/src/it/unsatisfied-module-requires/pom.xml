@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example.it</groupId>
+    <artifactId>unsatisfied-module-requires</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!--
+        This test verifies that the plugin gracefully handles modular JARs whose
+        module-info declares 'requires' on modules that aren't available.
+        junit-jupiter is a modular JAR that requires org.junit.jupiter.engine,
+        but we exclude the engine from transitive resolution. The plugin should
+        detect the unsatisfied requires and move junit-jupiter to class-path
+        instead of failing with "Module X not found".
+    -->
+    <dependencies>
+        <!-- junit-jupiter is modular and requires junit-jupiter-engine,
+             junit-jupiter-api, and junit-jupiter-params. By excluding the
+             engine, we create an unsatisfied module requirement. -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.10.2</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.junit.jupiter</groupId>
+                    <artifactId>junit-jupiter-engine</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>io.scryball</groupId>
+                <artifactId>jdeps-restrict-maven-plugin</artifactId>
+                <version>@project.version@</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <scope>ALL</scope>
+                    <allowedModules>
+                        <module>java.base</module>
+                        <module>java.logging</module>
+                    </allowedModules>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
